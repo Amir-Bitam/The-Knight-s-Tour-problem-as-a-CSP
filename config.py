@@ -46,9 +46,3 @@ VARIANTS = {
     "H3 Forward checking": ("fixed", True),     # détection des impasses
     "H4 Warnsdorff + FC": ("warnsdorff", True), # les deux ensemble
 }
-
-# ----------------------------------------------------------------------
-# 4) Limites de sécurité (le backtracking simple peut ne jamais finir !)
-# ----------------------------------------------------------------------
-MAX_NODES = 2000000     # abandon après ce nombre d'appels à backtracking()
-TIME_LIMIT = 20         # abandon après ce nombre de secondes

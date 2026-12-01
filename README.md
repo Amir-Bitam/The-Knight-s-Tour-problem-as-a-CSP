@@ -5,9 +5,8 @@ problem (CSP), as well as a backtracking search problem. The assignment asks
 for a solver that visits every square of an 8×8 chessboard exactly once,
 starting at `(0, 0)`.
 
-> **Project status:** This project is still in progress. The solver and
-> heuristic functions are still placeholders; searches require those
-> implementations to be completed.
+> **Project status:** The graphical interface and plain backtracking solver
+> are implemented. The CSP heuristics are still awaiting implementation.
 
 ## Problem formulation
 
@@ -39,19 +38,18 @@ improvements configured in
 | H3 Forward checking | Reject moves that leave an obvious dead end among unvisited squares. |
 | H4 Warnsdorff + FC | Combine Warnsdorff move ordering with forward checking. |
 
-Search limits (`MAX_NODES` and `TIME_LIMIT`) are included to stop variants
-that take too long, particularly on larger boards. The intended experiments
-compare whether each variant finds a tour and report nodes, backtracks,
-forward-checking prunes, and runtime.
+Searches report whether a tour was found, along with nodes, backtracks,
+forward-checking prunes, and runtime. The Simple variant may take a long time
+to finish because it explores the search tree without a limit.
 
 ## Requirements
 
 - Python 3
 - `pygame-ce` for the graphical interface
 
-The Pygame interface lets users choose a solver variant and time limit with
-the mouse. It compares session searches in a table and provides Replay, New
-search, and Clear table buttons.
+The Pygame interface lets users choose a solver variant with the mouse. It
+compares session searches in a table and provides Replay, New search, and
+Clear table buttons.
 
 Install the declared dependency with:
 
@@ -65,15 +63,15 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Searches may report a solver error until the backtracking and heuristic
-implementations are complete.
+The Simple variant runs with plain backtracking. The heuristic variants show
+an error until the member responsible for `heuristics.py` completes them.
 
 ## Project structure
 
 | File or directory | Purpose |
 |---|---|
 | [`main.py`](main.py) | Entry point for the graphical application. |
-| [`config.py`](config.py) | Board settings, move directions, solver variants, and limits. |
+| [`config.py`](config.py) | Board settings, move directions, and solver variants. |
 | [`knight.py`](knight.py) | CSP state: current assignment, visited squares, legal moves, and constraints. |
 | [`backtracking.py`](backtracking.py) | Recursive search and a solver interface for the application. |
 | [`heuristics.py`](heuristics.py) | Move ordering and forward-checking heuristics. |

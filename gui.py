@@ -6,7 +6,7 @@ import time
 
 import pygame
 
-from config import BOARD_SIZE, START, TIME_LIMIT, VARIANTS
+from config import BOARD_SIZE, START, VARIANTS
 from backtracking import solve
 
 
@@ -29,7 +29,6 @@ ACCENT = (100, 190, 220)
 GOOD = (75, 170, 105)
 UI_TEXT = (235, 240, 245)
 
-TIME_OPTIONS = [5, 20, 60]
 DESCRIPTIONS = {
     "Simple": "Plain backtracking, moves tried in the fixed order 1 to 8.",
     "H1 Warnsdorff": (
@@ -128,10 +127,7 @@ def draw_table(screen, history, x, y, row_height=27):
             pygame.draw.rect(screen, SELECTED, row_rect, border_radius=3)
         values = [
             item["name"],
-            "solved" if item["solved"] else (
-                "limit (" + str(item["limit"]) + " s)"
-                if item["aborted"] else "no solution"
-            ),
+            "solved" if item["solved"] else "no solution",
             str(item["nodes"]),
             str(item["backtracks"]),
             str(item["pruned"]),
@@ -146,7 +142,7 @@ def draw_table(screen, history, x, y, row_height=27):
         index += 1
 
 
-def draw_menu(screen, fonts, selected, time_limit, history):
+def draw_menu(screen, fonts, selected, history):
     screen.fill(BACKGROUND)
     draw_text(screen, "Knight's Tour as a CSP", (750, 18), fonts["title"], ACCENT)
     draw_text(screen, "Search variant", (750, 56), fonts["section"], ACCENT)
@@ -160,18 +156,9 @@ def draw_menu(screen, fonts, selected, time_limit, history):
 
     description = DESCRIPTIONS.get(selected, "")
     draw_text(screen, description, (750, 250), fonts["small"], UI_TEXT)
-    draw_text(screen, "Time limit", (750, 286), fonts["section"], ACCENT)
-    time_index = 0
-    for option in TIME_OPTIONS:
-        rect = pygame.Rect(750 + time_index * 108, 310, 96, 38)
-        draw_button(screen, rect, str(option) + " s", fonts["button"],
-                    option == time_limit)
-        buttons["time:" + str(option)] = rect
-        time_index += 1
-
-    start_rect = pygame.Rect(750, 366, 160, 46)
-    clear_rect = pygame.Rect(925, 366, 160, 46)
-    quit_rect = pygame.Rect(1100, 366, 160, 46)
+    start_rect = pygame.Rect(750, 300, 160, 46)
+    clear_rect = pygame.Rect(925, 300, 160, 46)
+    quit_rect = pygame.Rect(1100, 300, 160, 46)
     draw_button(screen, start_rect, "Start", fonts["button"])
     draw_button(screen, clear_rect, "Clear table", fonts["button"])
     draw_button(screen, quit_rect, "Quit", fonts["button"])
@@ -179,21 +166,21 @@ def draw_menu(screen, fonts, selected, time_limit, history):
     buttons["clear"] = clear_rect
     buttons["quit"] = quit_rect
 
-    draw_text(screen, "Session history", (750, 433), fonts["section"], ACCENT)
+    draw_text(screen, "Session history", (750, 367), fonts["section"], ACCENT)
     if history:
-        draw_table(screen, history, 750, 461, 27)
+        draw_table(screen, history, 750, 395, 27)
     else:
-        draw_text(screen, "No searches yet.", (750, 468), fonts["small"])
+        draw_text(screen, "No searches yet.", (750, 402), fonts["small"])
 
     draw_board(screen, [START], 0, 70, 20, 20, fonts["board"], fonts["knight"])
     return buttons
 
 
-def draw_computing(screen, fonts, name, elapsed, limit):
+def draw_computing(screen, fonts, name, elapsed):
     screen.fill(BACKGROUND)
     draw_text(screen, "Computing... " + name, (WIDTH // 2, 290),
               fonts["title"], ACCENT, True)
-    draw_text(screen, "Elapsed: {:.1f} s / limit {} s".format(elapsed, limit),
+    draw_text(screen, "Elapsed: {:.1f} s".format(elapsed),
               (WIDTH // 2, 350), fonts["normal"], UI_TEXT, True)
     dots = int(pygame.time.get_ticks() / 350) % 4
     draw_text(screen, "." * dots, (WIDTH // 2, 410), fonts["title"],
@@ -229,17 +216,12 @@ def draw_results(screen, fonts, history, result, knight_img):
                    70, 20, 20, fonts["board"], knight_img)
         outcome = "solved in {:.3f} s".format(result["time"])
     else:
-        message = "No solution found"
-        if result["aborted"]:
-            message += " (limit reached)"
-        draw_text(screen, message, (370, 300), fonts["normal"], ACCENT, True)
+        draw_text(screen, "No solution found", (370, 300),
+                  fonts["normal"], ACCENT, True)
         draw_text(screen, "Nodes: {}    Time: {:.3f} s".format(
             result["nodes"], result["time"]), (370, 340),
             fonts["small"], UI_TEXT, True)
-        if result["aborted"]:
-            outcome = "limit reached in {:.3f} s".format(result["time"])
-        else:
-            outcome = "no solution in {:.3f} s".format(result["time"])
+        outcome = "no solution in {:.3f} s".format(result["time"])
 
     draw_text(screen, result["name"] + " : " + outcome,
               (750, 68), fonts["normal"], UI_TEXT)
@@ -275,15 +257,13 @@ def draw_error(screen, fonts, message):
     return {"back": back_rect}
 
 
-def start_search(name, time_limit):
+def start_search(name):
     holder = {"result": None, "error": None}
 
     def worker():
         try:
             order, use_fc = VARIANTS[name]
-            holder["result"] = solve(
-                order, use_fc, time_limit=time_limit
-            )
+            holder["result"] = solve(order, use_fc)
         except Exception as exception:
             message = str(exception)
             if not message:
@@ -313,7 +293,6 @@ def run_app():
 
     screen_name = "menu"
     selected = "H4 Warnsdorff + FC"
-    time_limit = TIME_LIMIT
     history = []
     result = None
     worker_thread = None
@@ -339,12 +318,8 @@ def run_app():
                         if button_rects[button_name].collidepoint(event.pos):
                             if button_name.startswith("variant:"):
                                 selected = button_name[len("variant:"):]
-                            elif button_name.startswith("time:"):
-                                time_limit = int(button_name[len("time:"):])
                             elif button_name == "start":
-                                worker_thread, holder = start_search(
-                                    selected, time_limit
-                                )
+                                worker_thread, holder = start_search(selected)
                                 search_started = time.time()
                                 screen_name = "computing"
                             elif button_name == "clear":
@@ -383,7 +358,6 @@ def run_app():
             else:
                 result = holder["result"]
                 result["name"] = selected
-                result["limit"] = time_limit
                 history.append(result)
                 if result["path"] is not None:
                     animation_step = 0
@@ -394,13 +368,10 @@ def run_app():
                     screen_name = "results"
 
         if screen_name == "menu":
-            button_rects = draw_menu(
-                screen, fonts, selected, time_limit, history
-            )
+            button_rects = draw_menu(screen, fonts, selected, history)
         elif screen_name == "computing":
             draw_computing(
-                screen, fonts, selected, time.time() - search_started,
-                time_limit
+                screen, fonts, selected, time.time() - search_started
             )
         elif screen_name == "animation":
             now = pygame.time.get_ticks()
