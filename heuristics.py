@@ -68,30 +68,3 @@ def forward_check(knight, move):
     
     knight.removeMove()
     return False
-    ...
-    """
-    Forward checking : True si, après avoir joué 'move', il reste une chance
-    de terminer le tour ; False si on détecte une impasse.
-
-    Règle (voir README pour l'explication) :
-        Après avoir joué move, pour CHAQUE case q non visitée, compter ses
-        voisines libres :
-            nb = len(knight.legal_moves_from(q))
-                 + 1 si q est à un coup de cavalier de 'move'
-                     (move devient la case courante, on peut encore en sortir vers q)
-        - si nb == 0 pour une case q -> False (q ne sera jamais atteignable)
-        - si nb == 1 pour PLUS D'UNE case -> False
-          (une case avec une seule voisine ne peut être que la case FINALE du tour)
-        - sinon -> True
-        Si le tour est complet après move (aucune case non visitée) -> True.
-
-    TODO (méthode simple) :
-        knight.addMove(move)          # on joue le coup "pour voir"
-        ... parcourir toutes les cases (x, y) de l'échiquier non visitées ...
-        knight.removeMove()           # IMPORTANT : on remet l'état comme avant
-        return résultat
-
-    CONTRAT : l'état du knight est identique avant et après l'appel.
-    Savoir si q est à un coup de move : (abs(dx), abs(dy)) vaut (1, 2) ou (2, 1).
-    """
-    raise NotImplementedError
