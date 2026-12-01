@@ -5,10 +5,9 @@ problem (CSP), as well as a backtracking search problem. The assignment asks
 for a solver that visits every square of an 8×8 chessboard exactly once,
 starting at `(0, 0)`.
 
-> **Project status:** This project is still in progress. Several solver,
-> heuristic, experiment, GUI, and test functions are currently placeholders
-> that raise `NotImplementedError`. The commands below describe the intended
-> entry points and may not work until those parts are implemented.
+> **Project status:** This project is still in progress. The solver and
+> heuristic functions are still placeholders; searches require those
+> implementations to be completed.
 
 ## Problem formulation
 
@@ -48,7 +47,11 @@ forward-checking prunes, and runtime.
 ## Requirements
 
 - Python 3
-- `pygame-ce` for the planned graphical interface
+- `pygame-ce` for the graphical interface
+
+The Pygame interface lets users choose a solver variant and time limit with
+the mouse. It compares session searches in a table and provides Replay, New
+search, and Clear table buttons.
 
 Install the declared dependency with:
 
@@ -56,32 +59,23 @@ Install the declared dependency with:
 python -m pip install -r requirements.txt
 ```
 
-## Intended commands
-
-When the outstanding implementations are complete, the intended entry
-points are:
+## Launch the interface
 
 ```bash
-python main.py          # Launch the Pygame interface
-python experiments.py   # Compare solver variants in the terminal
-python test_knight.py   # Run Knight and backtracking tests
-python test_heuristics.py  # Run heuristic and integration tests
+python main.py
 ```
 
-At present, these are not expected to run successfully because important
-functions in the project are unfinished.
+Searches may report a solver error until the backtracking and heuristic
+implementations are complete.
 
 ## Project structure
 
 | File or directory | Purpose |
 |---|---|
-| [`main.py`](main.py) | Entry point for the planned graphical application. |
+| [`main.py`](main.py) | Entry point for the graphical application. |
 | [`config.py`](config.py) | Board settings, move directions, solver variants, and limits. |
 | [`knight.py`](knight.py) | CSP state: current assignment, visited squares, legal moves, and constraints. |
-| [`backtracking.py`](backtracking.py) | Recursive search and a solver interface for the application and experiments. |
+| [`backtracking.py`](backtracking.py) | Recursive search and a solver interface for the application. |
 | [`heuristics.py`](heuristics.py) | Move ordering and forward-checking heuristics. |
-| [`experiments.py`](experiments.py) | Planned comparison tables for variants and board sizes. |
-| [`gui.py`](gui.py) | Planned Pygame menu, solution animation, and results display. |
-| [`test_knight.py`](test_knight.py) | Tests for legal moves, state updates, and backtracking. |
-| [`test_heuristics.py`](test_heuristics.py) | Tests for heuristics and solver integration. |
-| [`ART/`](ART/) | Board and knight images for the planned visualization. |
+| [`gui.py`](gui.py) | Pygame menu, asynchronous search, solution animation, and session results. |
+| [`ART/`](ART/) | Board and knight images for the visualization. |
