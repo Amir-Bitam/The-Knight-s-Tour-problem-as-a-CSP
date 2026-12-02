@@ -1,7 +1,3 @@
-from config import KNIGHT_DELTAS
-
-
-
 def degree(knight, pos):
     return len(knight.legal_moves_from(pos))
 
