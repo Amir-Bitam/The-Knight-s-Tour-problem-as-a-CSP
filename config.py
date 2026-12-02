@@ -1,10 +1,3 @@
-"""
-config.py : constantes partagées par TOUS les fichiers (le "contrat").
-A valider ensemble à la réunion de départ, puis personne ne modifie
-sans prévenir les autres.
-(Repris du projet 2 : même échiquier, mêmes directions.)
-"""
-
 # ----------------------------------------------------------------------
 # 1) L'échiquier
 # ----------------------------------------------------------------------

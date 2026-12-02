@@ -1,5 +1,3 @@
-"""Interface Pygame du problème du cavalier comme CSP."""
-
 import os
 import threading
 import time
@@ -7,7 +5,7 @@ import time
 import pygame
 
 from config import BOARD_SIZE, START, VARIANTS
-from backtracking import solve
+from solver import solve
 
 
 WIDTH = 1300

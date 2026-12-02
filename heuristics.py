@@ -1,15 +1,3 @@
-"""
-heuristics.py : les heuristiques CSP (ordre des valeurs + forward checking).
-Responsable : MEMBRE 2
-
-Ce fichier ne dépend que de config.py. Les fonctions reçoivent l'objet
-'knight' (du membre 1) et n'utilisent que :
-    knight.size, knight.visited, knight.assignment,
-    knight.legal_moves_from(pos), knight.addMove(move), knight.removeMove()
-Pour tester sans attendre le membre 1, créer une petite fausse classe
-FakeKnight qui a ces attributs et méthodes.
-"""
-
 from config import KNIGHT_DELTAS
 
 
@@ -68,3 +56,9 @@ def forward_check(knight, move):
     
     knight.removeMove()
     return False
+
+
+def h4(knight, moves):
+    for move in order_moves(knight, moves):
+        if knight.consistent(move):
+            yield move

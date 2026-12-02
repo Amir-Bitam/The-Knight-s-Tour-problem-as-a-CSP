@@ -1,12 +1,13 @@
-import time
-
-from config import BOARD_SIZE, START
 from knight import Knight
 
 
 def backtracking(knight):
     # Count this call
     knight.nb_calls = knight.nb_calls + 1
+
+    # Safety limite
+    if knight.limitReached():
+        return None
 
     # Goal test
     if knight.isComplete():
@@ -34,28 +35,46 @@ def backtracking(knight):
     return None
 
 
-def solve(order="fixed", use_fc=False, size=BOARD_SIZE):
-    # Creates knight and runs backtracking
-    knight = Knight(
-        size=size,
-        start=START,
-        order=order,
-        use_fc=use_fc,
-    )
-    start_time = time.time()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def solve(size=8, start=(0, 0), max_calls=50000000):
+    # Creates  knight and runs backtracking
+    knight = Knight(size, start, max_calls)
     result = backtracking(knight)
-    elapsed = time.time() - start_time
 
-    solved = result is not None
-    path = None
-    if solved:
-        path = result.assignment[:]
+    if result is None:
+        if knight.limitReached():
+            print("Stopped: safety limit reached, no solution found yet.")
+        else:
+            print("No solution exists.")
+    else:
+        print("Solution found!")
 
-    return {
-        "solved": solved,
-        "nodes": knight.nb_calls,
-        "backtracks": knight.nb_backtracks,
-        "pruned": knight.pruned,
-        "time": elapsed,
-        "path": path,
-    }
+    print("Calls to backtracking:", knight.nb_calls)
+    print("Moves added:", knight.nb_additions)
+    print("Backtracks:", knight.nb_backtracks)
+    return result

@@ -5,8 +5,9 @@ problem (CSP), as well as a backtracking search problem. The assignment asks
 for a solver that visits every square of an 8×8 chessboard exactly once,
 starting at `(0, 0)`.
 
-> **Project status:** The graphical interface and plain backtracking solver
-> are implemented. The CSP heuristics are still awaiting implementation.
+> **Project status:** The graphical interface, backtracking solver, and CSP
+> heuristics are implemented. `solver.py` adapts the original member code for
+> the application without imposing search limits.
 
 ## Problem formulation
 
@@ -38,9 +39,10 @@ improvements configured in
 | H3 Forward checking | Reject moves that leave an obvious dead end among unvisited squares. |
 | H4 Warnsdorff + FC | Combine Warnsdorff move ordering with forward checking. |
 
-Searches report whether a tour was found, along with nodes, backtracks,
-forward-checking prunes, and runtime. The Simple variant may take a long time
-to finish because it explores the search tree without a limit.
+Application searches report whether a tour was found, along with nodes,
+backtracks, forward-checking prunes, and runtime. They have no time or node
+limit; Simple and LCV may take a long time. The GUI runs searches in a
+background thread so the window remains responsive.
 
 ## Requirements
 
@@ -49,7 +51,10 @@ to finish because it explores the search tree without a limit.
 
 The Pygame interface lets users choose a solver variant with the mouse. It
 compares session searches in a table and provides Replay, New search, and
-Clear table buttons.
+Clear table buttons. The original Knight and backtracking code and the
+member-authored heuristics are preserved; `solver.py` supplies the
+`KnightAdapter` used by the GUI. The original `backtracking.solve()` remains
+available separately with its historical behavior.
 
 Install the declared dependency with:
 
@@ -63,8 +68,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-The Simple variant runs with plain backtracking. The heuristic variants show
-an error until the member responsible for `heuristics.py` completes them.
+All five variants run through the solver adapter.
 
 ## Project structure
 
@@ -73,7 +77,8 @@ an error until the member responsible for `heuristics.py` completes them.
 | [`main.py`](main.py) | Entry point for the graphical application. |
 | [`config.py`](config.py) | Board settings, move directions, and solver variants. |
 | [`knight.py`](knight.py) | CSP state: current assignment, visited squares, legal moves, and constraints. |
-| [`backtracking.py`](backtracking.py) | Recursive search and a solver interface for the application. |
+| [`backtracking.py`](backtracking.py) | Original recursive search and legacy `solve()` function. |
 | [`heuristics.py`](heuristics.py) | Move ordering and forward-checking heuristics. |
+| [`solver.py`](solver.py) | `KnightAdapter` connects the original solver and heuristics to the GUI without search limits. |
 | [`gui.py`](gui.py) | Pygame menu, asynchronous search, solution animation, and session results. |
 | [`ART/`](ART/) | Board and knight images for the visualization. |
